@@ -101,8 +101,8 @@ spec:
             httpGet:
               path: /actuator/health
               port: nps-port
-            failureThreshold: 10
-            periodSeconds: 30
+            failureThreshold: 30
+            periodSeconds: 5
           # Use SpringBoot Actuator Liveness Check
           livenessProbe:
             httpGet:

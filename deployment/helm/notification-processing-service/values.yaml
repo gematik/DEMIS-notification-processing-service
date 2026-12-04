@@ -39,7 +39,7 @@ deploymentLabels: { }
 
 # Environment Variables to be defined
 customEnvVars:
-  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -XX:MaxRAMPercentage=75.0 -XX:MaxMetaspaceSize=160m -XX:+UseG1GC"
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -XX:MaxRAMPercentage=75.0 -XX:MaxMetaspaceSize=160m -XX:+UseG1GC -XX:AOTMode=auto -Xlog:aot=info"
   TZ: "Europe/Berlin"
   SPRING_CONFIG_IMPORT: "optional:configtree:/secrets/*/"
   FEATURE_FLAG_NOTIFICATION_PRE_CHECK: "false"

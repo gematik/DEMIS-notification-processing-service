@@ -1,10 +1,34 @@
 # Declare Source Digest for the Base Image
-ARG SOURCE_DIGEST=cd5a2602cb5ab80a41cd71a7988d07608b7d553f827b4c58eb0a1618e4f3d843
-FROM gematik1/osadl-alpine-openjdk25-jre:1.0.7@sha256:${SOURCE_DIGEST}
+ARG SOURCE_DIGEST=sha256:7ea25bee8803671c7d3532c3111c7452c0291c751c3488e057d76066e6a7104c
+
+###########################################################################
+# Stage 1: Extract Spring Boot JAR
+###########################################################################
+
+# When updating the image, do not forget to update the line in Stage 2 aswell!
+FROM gematik1/osadl-alpine-openjdk25-jre:1.1.4@${SOURCE_DIGEST}  AS extractor
+
+USER root
+WORKDIR /builder
+
+COPY ./target/notification-processing-service.jar application.jar
+
+RUN java -Djarmode=tools \
+         -jar application.jar \
+         extract \
+         --destination /extracted \
+         --application-filename notification-processing-service.jar
+
+###########################################################################
+# Stage 2: Runtime Image and AOT Training
+###########################################################################
+FROM gematik1/osadl-alpine-openjdk25-jre:1.1.4@${SOURCE_DIGEST}
 
 # Redeclare Source Digest to be used in the build context
 # https://docs.docker.com/engine/reference/builder/#understand-how-arg-and-from-interact
-ARG SOURCE_DIGEST=cd5a2602cb5ab80a41cd71a7988d07608b7d553f827b4c58eb0a1618e4f3d843
+ARG SOURCE_DIGEST
+
+USER root
 
 # The STOPSIGNAL instruction sets the system call signal that will be sent to the container to exit
 # SIGTERM = 15 - https://de.wikipedia.org/wiki/Signal_(Unix)
@@ -24,12 +48,24 @@ HEALTHCHECK --interval=15s \
 ARG USERID=10000
 ARG GROUPID=10000
 
-COPY --chown=$USERID:$GROUPID target/notification-processing-service.jar /app.jar
+RUN mkdir -p /opt/aot \
+    && chown "$USERID:$GROUPID" /opt/aot
+
+COPY --from=extractor \
+     --chown=$USERID:$GROUPID \
+     /extracted/ /opt/app/
 
 # Run as User (not root)
-USER $USERID:$USERID
+USER $USERID:$GROUPID
 
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+# Train with the same JVM, user, application files and paths as at runtime.
+RUN java \
+      -XX:AOTCacheOutput=/opt/aot/app.aot \
+      -Dspring.context.exit=onRefresh \
+      -jar /opt/app/notification-processing-service.jar \
+    && test -s /opt/aot/app.aot
+
+ENTRYPOINT ["java", "-XX:AOTCache=/opt/aot/app.aot", "-jar", "/opt/app/notification-processing-service.jar"]
 
 # Git Args
 ARG COMMIT_HASH

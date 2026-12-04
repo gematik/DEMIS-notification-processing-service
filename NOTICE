@@ -14,9 +14,6 @@ See the Licence for the specific language governing permissions and limitations 
 
 This project includes:
   Apache Commons Codec under Apache-2.0
-  Apache Commons Collections under Apache License, Version 2.0
-  Apache Commons Compress under Apache-2.0
-  Apache Commons CSV under Apache-2.0
   Apache Commons FileUpload under Apache-2.0
   Apache Commons IO under Apache-2.0
   Apache Commons Lang under Apache-2.0
@@ -27,16 +24,7 @@ This project includes:
   Apache HttpClient under Apache License, Version 2.0
   Apache HttpComponents Core HTTP/1.1 under Apache License, Version 2.0
   Apache HttpComponents Core HTTP/2 under Apache License, Version 2.0
-  Apache HttpCore under Apache License, Version 2.0
-  Apache Jena - ARQ under The Apache Software License, Version 2.0
-  Apache Jena - Base under The Apache Software License, Version 2.0
-  Apache Jena - Core under The Apache Software License, Version 2.0
-  Apache Jena - IRI under The Apache Software License, Version 2.0
-  Apache Jena - IRI3986 under The Apache Software License, Version 2.0
-  Apache Jena - Language tags under The Apache Software License, Version 2.0
-  Apache Jena - ShEx under The Apache Software License, Version 2.0
   Apache Log4j API under Apache-2.0
-  Apache Thrift under The Apache Software License, Version 2.0
   asm under BSD-3-Clause
   ASM based accessors helper used by json-smart under The Apache Software License, Version 2.0
   AspectJ Weaver under Eclipse Public License - v 2.0
@@ -47,7 +35,6 @@ This project includes:
   Bouncy Castle Provider under Bouncy Castle Licence
   Byte Buddy (without dependencies) under Apache License, Version 2.0
   Byte Buddy agent under Apache License, Version 2.0
-  Caffeine cache under Apache License, Version 2.0
   Checker Qual under The MIT License
   ClassMate under Apache License, Version 2.0
   context-propagation under The Apache Software License, Version 2.0
@@ -70,9 +57,8 @@ This project includes:
   Core :: Sessions under EPL-2.0 or Apache-2.0
   Core :: Utilities under EPL-2.0 or Apache-2.0
   Core :: XML under EPL-2.0 or Apache-2.0
-  dexx under MIT License
-  EE10 :: Servlet under Eclipse Public License - Version 2.0 or Apache Software License - Version 2.0
-  EE10 :: Utility Servlets and Filters under Eclipse Public License - Version 2.0 or Apache Software License - Version 2.0
+  EE10 :: Servlet under EPL-2.0 or Apache-2.0
+  EE10 :: Utility Servlets and Filters under EPL-2.0 or Apache-2.0
   EE10 :: WebApp under EPL-2.0 or Apache-2.0
   error-prone annotations under Apache 2.0
   Feign Core under The Apache Software License, Version 2.0
@@ -82,7 +68,6 @@ This project includes:
   Feign SLF4J under The Apache Software License, Version 2.0
   fhir-parser-library under EUPL-1.2
   FindBugs-jsr305 under The Apache Software License, Version 2.0
-  Gson under Apache-2.0
   Guava InternalFutureFailureAccess and InternalFutures under The Apache Software License, Version 2.0
   Guava ListenableFuture only under The Apache Software License, Version 2.0
   Guava: Google Core Libraries for Java under Apache License, Version 2.0
@@ -111,14 +96,11 @@ This project includes:
   Jakarta Servlet under EPL 2.0 or GPL2 w/ CPE
   Jakarta Validation API under Apache License 2.0
   Jakarta XML Binding API under Eclipse Distribution License - v 1.0
-  javax.inject under The Apache Software License, Version 2.0
   JBoss Logging 3 under Apache License 2.0
   JCL 1.2 implemented over SLF4J under Apache-2.0
-  JetBrains Java Annotations under The Apache Software License, Version 2.0
   JOpt Simple under The MIT License
   JSON library from Android SDK under Apache License 2.0
   JSON Small and Fast Parser under The Apache Software License, Version 2.0
-  JSON-P Default Provider under Eclipse Public License 2.0 or GNU General Public License, version 2 with the GNU Classpath Exception
   json-path under The Apache Software License, Version 2.0
   json-unit-core under The Apache Software License, Version 2.0
   JSONassert under The Apache Software License, Version 2.0
@@ -137,19 +119,6 @@ This project includes:
   Logback Classic Module under EPL-2.0 or LGPL-2.1-only
   Logback Core Module under EPL-2.0 or LGPL-2.1-only
   Logstash Logback Encoder under Apache License, Version 2.0 or MIT License
-  Maven Artifact under Apache-2.0
-  Maven Artifact Resolver API under Apache-2.0
-  Maven Artifact Resolver Connector Basic under Apache-2.0
-  Maven Artifact Resolver Implementation under Apache-2.0
-  Maven Artifact Resolver Named Locks under Apache-2.0
-  Maven Artifact Resolver Provider under Apache-2.0
-  Maven Artifact Resolver SPI under Apache-2.0
-  Maven Artifact Resolver Transport HTTP under Apache-2.0
-  Maven Artifact Resolver Utilities under Apache-2.0
-  Maven Builder Support under Apache-2.0
-  Maven Model under Apache-2.0
-  Maven Model Builder under Apache-2.0
-  Maven Repository Metadata Model under Apache-2.0
   micrometer-commons under The Apache Software License, Version 2.0
   micrometer-core under The Apache Software License, Version 2.0
   micrometer-jakarta9 under The Apache Software License, Version 2.0
@@ -179,14 +148,10 @@ This project includes:
   OpenTelemetry Java under The Apache License, Version 2.0
   OpenTelemetry Semantic Conventions Java under The Apache License, Version 2.0
   org.apiguardian:apiguardian-api under The Apache License, Version 2.0
-  org.eclipse.sisu:org.eclipse.sisu.inject under Eclipse Public License, Version 2.0
   org.opentest4j:opentest4j under The Apache License, Version 2.0
-  org.roaringbitmap:RoaringBitmap under Apache 2
   org.xmlunit:xmlunit-core under The Apache Software License, Version 2.0
   org.xmlunit:xmlunit-legacy under The BSD 3-Clause License
   org.xmlunit:xmlunit-placeholders under The Apache Software License, Version 2.0
-  Plexus Common Utilities under Apache License, Version 2.0
-  Plexus Interpolation API under Apache-2.0
   Project Lombok under The MIT License
   Prometheus Metrics Config under The Apache Software License, Version 2.0
   Prometheus Metrics Core under The Apache Software License, Version 2.0
@@ -194,13 +159,13 @@ This project includes:
   Prometheus Metrics Exposition Text Formats under The Apache Software License, Version 2.0
   Prometheus Metrics Model under The Apache Software License, Version 2.0
   Prometheus Metrics Tracer Common under The Apache Software License, Version 2.0
-  Protocol Buffers [Core] under BSD-3-Clause
   reactive-streams under MIT-0
   redis-authx-core under MIT
   Saxon-HE under Mozilla Public License Version 2.0
   service-base under EUPL-1.2
   SLF4J API Module under MIT
   SnakeYAML under Apache License, Version 2.0
+  SnakeYAML Engine under Apache License, Version 2.0
   Spring AOP under Apache License, Version 2.0
   Spring Beans under Apache License, Version 2.0
   Spring Cloud Commons under Apache License, Version 2.0
@@ -267,22 +232,16 @@ This project includes:
   spring-boot-web-server under Apache License, Version 2.0
   spring-boot-webmvc under Apache License, Version 2.0
   spring-boot-webmvc-test under Apache License, Version 2.0
-  spring-cloud-contract-wiremock under Apache License, Version 2.0
   spring-cloud-starter under Apache License, Version 2.0
-  spring-cloud-test-support under Apache License, Version 2.0
   spring-parent under EUPL-1.2
   spring-security-crypto under Apache License, Version 2.0
   springdoc-openapi-starter-common under The Apache License, Version 2.0
   springdoc-openapi-starter-webmvc-api under The Apache License, Version 2.0
   springdoc-openapi-starter-webmvc-ui under The Apache License, Version 2.0
   Swagger UI under Apache-2.0
-  swagger-annotations-jakarta under Apache License 2.0
-  swagger-core-jakarta under Apache License 2.0
-  swagger-models-jakarta under Apache License 2.0
-  Titanium JCS under Apache License, Version 2.0
-  Titanium JSON-LD 1.1 (JRE11) under Apache License, Version 2.0
-  Titanium RDF API under Apache License, Version 2.0
-  Titanium RDF N-QUADS under Apache License, Version 2.0
+  swagger-annotations under Apache License 2.0
+  swagger-core under Apache License 2.0
+  swagger-models under Apache License 2.0
   tomcat-embed-core under Apache License, Version 2.0
   tomcat-embed-el under Apache License, Version 2.0
   tomcat-embed-websocket under Apache License, Version 2.0

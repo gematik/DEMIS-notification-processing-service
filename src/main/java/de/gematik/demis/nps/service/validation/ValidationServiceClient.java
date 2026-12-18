@@ -30,10 +30,8 @@ package de.gematik.demis.nps.service.validation;
 import feign.Response;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(name = "validation-service", url = "${nps.client.validation}")
 interface ValidationServiceClient {
@@ -51,20 +49,4 @@ interface ValidationServiceClient {
       consumes = MediaType.APPLICATION_XML_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
   Response validateXmlBundle(@RequestBody String bundleAsXml);
-
-  // Only required for feature flag "feign_interceptor_enabled" set to false
-  @PostMapping(
-      value = "/$validate",
-      consumes = MediaType.APPLICATION_JSON_VALUE,
-      produces = MediaType.APPLICATION_JSON_VALUE)
-  Response validateJsonBundle(
-      @RequestHeader MultiValueMap<String, String> headers, @RequestBody String bundleAsJson);
-
-  @PostMapping(
-      value = "/$validate",
-      consumes = MediaType.APPLICATION_XML_VALUE,
-      produces = MediaType.APPLICATION_JSON_VALUE)
-  Response validateXmlBundle(
-      @RequestHeader MultiValueMap<String, String> headers, @RequestBody String bundleAsXml);
-  // --------------------------------------------------------------------------
 }

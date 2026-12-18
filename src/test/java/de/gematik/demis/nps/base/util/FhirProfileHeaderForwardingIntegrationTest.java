@@ -28,7 +28,7 @@ package de.gematik.demis.nps.base.util;
  */
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static de.gematik.demis.nps.base.util.FhirPackageContext.*;
+import static de.gematik.demis.nps.base.util.FhirPackageContext.DISEASE_PACKAGE;
 import static de.gematik.demis.nps.config.NpsHeaders.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -79,10 +79,7 @@ class FhirProfileHeaderForwardingIntegrationTest {
   @AutoConfigureMockMvc
   @EnableWireMock
   @TestPropertySource(
-      properties = {
-        "nps.client.validation=http://localhost:${wiremock.server.port}",
-        "feature.flag.feign_interceptor_enabled=true"
-      })
+      properties = {"nps.client.validation=http://localhost:${wiremock.server.port}"})
   @Nested
   class FhirProfileHeaderForwardingInHttpContext {
 
@@ -139,20 +136,13 @@ class FhirProfileHeaderForwardingIntegrationTest {
    */
   @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
   @TestPropertySource(
-      properties = {
-        "nps.client.validation=http://localhost:${wiremock.server.port}",
-        "feature.flag.feign_interceptor_enabled=true"
-      })
+      properties = {"nps.client.validation=http://localhost:${wiremock.server.port}"})
   @EnableWireMock
   @Import(HeaderForwardingInNonHttpContextTest.DummyService.class)
   @Nested
   class HeaderForwardingInNonHttpContextTest {
 
-    // In the legcy version (FF feign_interceptor_enabled FALSE) the NotificationValidator uses
-    // directly a HttpServletRequest
-    // In this test, since we're NOT in an HTTP context, we need to mock the NotificationValidator
-    // to avoid exceptions
-    // Remove with FF removal
+    // Keep this test focused on Feign calls outside an HTTP request.
     @MockitoBean NotificationValidator notificationValidator;
 
     @Autowired DummyService dummyValidationService;

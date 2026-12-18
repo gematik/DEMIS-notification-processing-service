@@ -29,7 +29,6 @@ package de.gematik.demis.nps.base.util;
 
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_PACKAGE;
 
-import de.gematik.demis.nps.config.FeatureFlagsConfigProperties;
 import de.gematik.demis.nps.config.NpsHeaders;
 import de.gematik.demis.service.base.feign.HeadersForwardingRequestInterceptor;
 import feign.RequestInterceptor;
@@ -38,7 +37,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 
@@ -50,18 +48,13 @@ import org.springframework.web.context.request.RequestContextHolder;
  * request
  */
 @Component
-@ConditionalOnProperty(name = "feature.flag.feign_interceptor_enabled", havingValue = "true")
 public class CustomHeaderForwardingFeignInterceptor implements RequestInterceptor {
 
   private final FhirPackageContext fhirPackageContext;
   private final RequestInterceptor forwardingInterceptor;
-  private final FeatureFlagsConfigProperties featureFlagsConfigProperties;
 
-  public CustomHeaderForwardingFeignInterceptor(
-      FhirPackageContext fhirPackageContext,
-      FeatureFlagsConfigProperties featureFlagsConfigProperties) {
+  public CustomHeaderForwardingFeignInterceptor(FhirPackageContext fhirPackageContext) {
     this.fhirPackageContext = fhirPackageContext;
-    this.featureFlagsConfigProperties = featureFlagsConfigProperties;
     this.forwardingInterceptor = new HeadersForwardingRequestInterceptor();
   }
 

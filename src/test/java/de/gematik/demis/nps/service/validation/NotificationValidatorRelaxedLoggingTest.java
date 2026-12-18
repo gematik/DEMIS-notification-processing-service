@@ -27,15 +27,11 @@ package de.gematik.demis.nps.service.validation;
  * #L%
  */
 
-import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_API_VERSION;
-import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_PROFILE;
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_SENDER;
 import static de.gematik.demis.nps.service.validation.NotificationValidator.HEADER_VALIDATION_RELAXED;
 import static de.gematik.demis.nps.test.TestUtil.fhirResourceToJson;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import ca.uhn.fhir.context.FhirContext;
 import ch.qos.logback.classic.Logger;
@@ -43,21 +39,15 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import de.gematik.demis.fhirparserlibrary.MessageType;
 import de.gematik.demis.nps.base.util.RequestProcessorState;
-import de.gematik.demis.nps.config.FeatureFlagsConfigProperties;
 import de.gematik.demis.nps.config.NpsConfigProperties;
 import feign.Response;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import org.hl7.fhir.r4.model.OperationOutcome;
 import org.hl7.fhir.r4.model.OperationOutcome.IssueSeverity;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -229,8 +219,6 @@ class NotificationValidatorRelaxedLoggingTest {
 
   private NotificationValidator createValidator(
       boolean relaxedValidation, boolean loggingRelaxedValidation) {
-    final FeatureFlagsConfigProperties featureFlags =
-        new FeatureFlagsConfigProperties(Map.of("feign_interceptor_enabled", true));
     final NpsConfigProperties npsConfigProperties = mock(NpsConfigProperties.class);
     when(npsConfigProperties.loggingRelaxedValidation()).thenReturn(loggingRelaxedValidation);
     final NotificationValidator validator =
@@ -238,16 +226,11 @@ class NotificationValidatorRelaxedLoggingTest {
             validationServiceClient,
             new RequestProcessorState(),
             fhirContext,
-            featureFlags,
             npsConfigProperties,
             httpServletRequest);
-    lenient().when(httpServletRequest.getHeader(HEADER_FHIR_API_VERSION)).thenReturn("v1");
     lenient()
         .when(httpServletRequest.getHeader(HEADER_VALIDATION_RELAXED))
         .thenReturn(Boolean.toString(relaxedValidation));
-    lenient()
-        .when(httpServletRequest.getHeader(HEADER_FHIR_PROFILE))
-        .thenReturn("ars-profile-snapshots");
     return validator;
   }
 }

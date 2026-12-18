@@ -2,11 +2,18 @@ f<div style="text-align:right"><img src="media/Gematik_Logo_Flag_small.png" alt=
 
 # Notification-Processing-Service Release Notes
 
+## Release 2.17.0
+- updated spring-parent to 4.1.19
+- removed unexpected extensions from bundles (if `FEATURE_FLAG_DELETE_UNEXPECTED_EXTENSIONS_ENABLED` is true)
+  - resources left orphaned by the removal are removed as well
+  - on error, processing is aborted with HTTP 422 (if `FEATURE_FLAG_ERROR_ON_EXTENSION_PROCESSING_ENABLED` is true)
+
 ## Release 2.16.0
 - Updated minor/patch versions of dependencies
 - updated spring-parent to 4.1.19
 - updated docker base image to gematik1/osadl-alpine-openjdk25-jre:1.1.4
 - activated AOT cache for improved start up times
+- removed FEATURE_FLAG_FEIGN_INTERCEPTOR_ENABLED
 
 ## Release 2.15.2
 - added more detailed text for null message after validation failed (e.g. email)

@@ -44,6 +44,7 @@ import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.DiagnosticReport;
+import org.hl7.fhir.r4.model.OperationOutcome;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -80,9 +81,12 @@ public class NotificationFhirService {
     }
   }
 
-  public void cleanAndEnrichNotification(final Notification notification, final String requestId) {
+  public void cleanAndEnrichNotification(
+      final Notification notification,
+      final String requestId,
+      final OperationOutcome operationOutcome) {
     // Remove unwanted information and data
-    cleaner.cleanNotification(notification.getBundle());
+    cleaner.cleanNotification(notification.getBundle(), operationOutcome);
 
     // Add timestamp, identifier and sender
     enricher.enrichNotification(notification, requestId);

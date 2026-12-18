@@ -30,9 +30,12 @@ package de.gematik.demis.nps.service.notification;
 import static de.gematik.demis.nps.base.profile.DemisExtensions.*;
 import static de.gematik.demis.nps.base.profile.DemisExtensions.EXTENSION_URL_ADDRESS_USE;
 
+import de.gematik.demis.service.base.fhir.cleanup.ExtensionCleanupService;
 import java.util.ArrayDeque;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.instance.model.api.IBaseExtension;
 import org.hl7.fhir.instance.model.api.IBaseHasExtensions;
@@ -40,7 +43,10 @@ import org.hl7.fhir.instance.model.api.IBaseMetaType;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.DomainResource;
+import org.hl7.fhir.r4.model.OperationOutcome;
 import org.hl7.fhir.r4.model.Resource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -53,7 +59,7 @@ import org.springframework.stereotype.Service;
 class NotificationCleaning {
 
   // TODO can this list easily be extracted from the schema files?
-  public static final Set<String> EXTENSION_WHITE_LIST =
+  private static final Set<String> EXTENSION_WHITE_LIST =
       Set.of(
           EXTENSION_URL_SALUTATION,
           EXTENSION_URL_ADDRESS_USE,
@@ -72,7 +78,13 @@ class NotificationCleaning {
           EXTENSION_URL_HOSPITALIZATION_NOTE,
           EXTENSION_URL_HOSPITALIZATION_REGION,
           EXTENSION_URL_GENDER);
+
   private final NotificationUpdateService updateService;
+  private final ExtensionCleanupService extensionCleanupService;
+
+  @Value("${feature.flag.delete-unexpected-extensions-enabled}")
+  @Setter(AccessLevel.PACKAGE)
+  private boolean featureFlagDeleteUnexpectedExtensionsEnabled;
 
   /**
    * Removes all tags and security information from the given {@code content} and all sub {@link
@@ -82,9 +94,34 @@ class NotificationCleaning {
    *
    * @param bundle the Bundle to be cleaned (inplace)
    */
-  public void cleanNotification(final Bundle bundle) {
-    // Stripping meta info will also possible tags for health departments already present
-    stripRecursively(bundle);
+  public void cleanNotification(final Bundle bundle, final OperationOutcome operationOutcome) {
+    if (featureFlagDeleteUnexpectedExtensionsEnabled) {
+      extensionCleanupService.cleanupUnexpectedExtensions(bundle, operationOutcome);
+      cleanMetaData(bundle);
+    } else {
+      // Stripping meta info will also possible tags for health departments already present
+      stripRecursively(bundle);
+    }
+  }
+
+  /** Only resources can carry meta, so just walk bundle entries and contained resources. */
+  private void cleanMetaData(final Bundle rootBundle) {
+    final var toProcess = new ArrayDeque<Resource>();
+    toProcess.add(rootBundle);
+    while (!toProcess.isEmpty()) {
+      final Resource resource = toProcess.removeLast();
+      stripMeta(resource, rootBundle);
+      if (resource instanceof Bundle bundle) {
+        for (final var entry : bundle.getEntry()) {
+          if (entry.hasResource()) {
+            toProcess.add(entry.getResource());
+          }
+        }
+      }
+      if (resource instanceof DomainResource domainResource) {
+        toProcess.addAll(domainResource.getContained());
+      }
+    }
   }
 
   private void stripRecursively(Resource resource) {

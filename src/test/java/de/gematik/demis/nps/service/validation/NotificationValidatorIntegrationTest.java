@@ -27,13 +27,7 @@ package de.gematik.demis.nps.service.validation;
  * #L%
  */
 
-import static com.github.tomakehurst.wiremock.client.WireMock.absent;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
-import static com.github.tomakehurst.wiremock.client.WireMock.status;
-import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_PACKAGE;
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_PACKAGE_VERSION;
 import static de.gematik.demis.nps.service.validation.NotificationValidator.HEADER_VALIDATION_RELAXED;
@@ -76,8 +70,7 @@ import org.wiremock.spring.EnableWireMock;
 @SpringBootTest(
     properties = {
       "nps.client.validation=http://localhost:${wiremock.server.port}/VS",
-      "nps.client.lifecycle-vs=http://localhost:${wiremock.server.port}/LVS",
-      "feature.flag.feign_interceptor_enabled=true"
+      "nps.client.lifecycle-vs=http://localhost:${wiremock.server.port}/LVS"
     })
 @EnableWireMock
 class NotificationValidatorIntegrationTest extends WithMockFhirPackageContext {

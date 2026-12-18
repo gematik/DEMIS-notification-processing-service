@@ -88,9 +88,10 @@ feature:
     notifications.7_3: false
     permission.check.enabled: false
     custodian.enabled: false
-    feign_interceptor_enabled: false
     filter_invalid_xml_codepoints: false
     receipt.with.nbl: false
+    delete-unexpected-extensions-enabled: ${FEATURE_FLAG_DELETE_UNEXPECTED_EXTENSIONS_ENABLED:false}
+
 
 demis:
   codemapping:

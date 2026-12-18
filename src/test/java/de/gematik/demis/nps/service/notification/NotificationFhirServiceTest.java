@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.gematik.demis.nps.error.NpsServiceException;
@@ -49,12 +51,14 @@ import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Condition;
 import org.hl7.fhir.r4.model.DiagnosticReport;
+import org.hl7.fhir.r4.model.OperationOutcome;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -69,6 +73,26 @@ class NotificationFhirServiceTest {
   @BeforeEach
   void beforeAll() {
     underTest = new NotificationFhirService(cleanerMock, enricherMock, codeMappingServiceMock);
+  }
+
+  @Nested
+  class CleanAndEnrichNotification {
+
+    @Test
+    void callsCleanerBeforeEnricher() {
+      final Notification notification = mock(Notification.class);
+      final Bundle bundle = new Bundle();
+      when(notification.getBundle()).thenReturn(bundle);
+      final OperationOutcome outcome = new OperationOutcome();
+      final String requestId = "request-id";
+
+      underTest.cleanAndEnrichNotification(notification, requestId, outcome);
+
+      final InOrder inOrder = inOrder(cleanerMock, enricherMock);
+      inOrder.verify(cleanerMock).cleanNotification(bundle, outcome);
+      inOrder.verify(enricherMock).enrichNotification(notification, requestId);
+      inOrder.verifyNoMoreInteractions();
+    }
   }
 
   @Nested

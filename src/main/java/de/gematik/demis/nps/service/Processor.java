@@ -149,6 +149,7 @@ public class Processor {
 
     final InternalOperationOutcome internalOperationOutcome =
         validateNotification(fhirNotification, contentType);
+    final OperationOutcome validationOutcome = internalOperationOutcome.operationOutcome();
 
     Notification notification =
         buildNotification(
@@ -180,7 +181,7 @@ public class Processor {
     lifecycleValidationService.validateLifecycle(notification);
 
     // cleanup and add (overwrite) some data like timestamp, identifier and sender
-    notificationFhirService.cleanAndEnrichNotification(notification, requestId);
+    notificationFhirService.cleanAndEnrichNotification(notification, requestId, validationOutcome);
 
     updateRequestScopeSummary(notification);
 
@@ -197,7 +198,6 @@ public class Processor {
     dlsService.store(notification);
 
     final Bundle receiptBundle = receiptService.generateReceipt(notification);
-    final OperationOutcome validationOutcome = internalOperationOutcome.operationOutcome();
     return responseService.success(receiptBundle, validationOutcome);
   }
 

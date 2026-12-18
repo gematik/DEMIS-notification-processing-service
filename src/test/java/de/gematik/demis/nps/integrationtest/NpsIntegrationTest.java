@@ -33,18 +33,19 @@ import static de.gematik.demis.nps.config.NpsHeaders.HEADER_DEFAULT_FHIR_PACKAGE
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_REQUEST_ORIGIN;
 import static de.gematik.demis.nps.config.NpsHeaders.HEADER_FHIR_SUBMISSION_TYPE;
 import static de.gematik.demis.nps.integrationtest.BundleModifier.*;
+import static de.gematik.demis.nps.integrationtest.IntegrationTestSupport.DEFAULT_FHIR_PACKAGE_VERSIONS_VALUE;
+import static de.gematik.demis.nps.integrationtest.IntegrationTestSupport.USER_ID;
+import static de.gematik.demis.nps.integrationtest.IntegrationTestSupport.notificationRequest;
+import static de.gematik.demis.nps.integrationtest.IntegrationTestSupport.stubFutsConceptMaps;
 import static de.gematik.demis.nps.integrationtest.Stubs.*;
 import static de.gematik.demis.nps.service.notification.NotificationType.DISEASE;
 import static de.gematik.demis.nps.service.notification.NotificationType.LABORATORY;
 import static de.gematik.demis.nps.test.DecryptionUtil.USER_1;
 import static de.gematik.demis.nps.test.DecryptionUtil.USER_1_01_0_53;
 import static de.gematik.demis.nps.test.DecryptionUtil.USER_TEST_INT;
-import static de.gematik.demis.nps.test.DecryptionUtil.decryptData;
 import static de.gematik.demis.nps.test.TestData.readResourceAsString;
-import static de.gematik.demis.nps.test.TestData.readResourceBytes;
 import static de.gematik.demis.nps.test.TestUtil.assertFhirResource;
 import static de.gematik.demis.nps.test.TestUtil.getJsonParser;
-import static de.gematik.demis.nps.test.TestUtil.getXmlParser;
 import static de.gematik.demis.nps.test.TestUtil.toDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -57,7 +58,6 @@ import static org.springframework.http.HttpStatus.NOT_IMPLEMENTED;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -66,9 +66,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import de.gematik.demis.notification.builder.demis.fhir.notification.utils.Utils;
-import de.gematik.demis.nps.api.NotificationController;
 import de.gematik.demis.nps.api.TestUserPropsValueResolver;
-import de.gematik.demis.nps.base.data.CertificateDataEntity;
 import de.gematik.demis.nps.base.data.CertificateRepository;
 import de.gematik.demis.nps.base.util.NotificationLogger;
 import de.gematik.demis.nps.base.util.TimeProvider;
@@ -79,19 +77,15 @@ import de.gematik.demis.nps.service.notification.NotificationType;
 import de.gematik.demis.service.base.error.rest.ErrorFieldProvider;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.r4.model.Binary;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Resource;
@@ -115,7 +109,6 @@ import org.springframework.boot.test.context.SpringBootTest.UseMainMethod;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.json.BasicJsonTester;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -178,8 +171,6 @@ class NpsIntegrationTest {
   private static final String PS_RESPONSE_OKAY = "ps-response-okay";
   private static final String PS_RESPONSE_400 = "ps-response-400";
   private static final String RECEIPT_LAB_PDF = "receipt-lab.pdf";
-  private static final String FUTS_CONCEPTMAP_LABORATORY = "futs-response-conceptmap-laboratory";
-  private static final String FUTS_CONCEPTMAP_DISEASE = "futs-response-conceptmap-disease";
 
   // Error response resources
   private static final String EXPECTED_UNSUPPORTED_PROFILE_RESPONSE =
@@ -202,25 +193,12 @@ class NpsIntegrationTest {
   private static final String EXPECTED_INVALID_73_NOTIFICATION_RESPONSE_73_DISABLED =
       "expected-invalid73notification-response-73disabled.json";
 
-  // FUTS endpoints
-  private static final String FUTS_CONCEPTMAP_NOTIFICATION_CATEGORY_ENDPOINT =
-      "/conceptmap/NotificationCategoryToTransmissionCategory";
-  private static final String FUTS_CONCEPTMAP_DISEASE_CATEGORY_ENDPOINT =
-      "/conceptmap/NotificationDiseaseCategoryToTransmissionCategory";
-
   // Mock values
   private static final String MOCK_UUID = "fee6005e-5686-4b7b-b6ee-98b0e98a9d42";
   private static final String MOCK_TIMESTAMP = "2024-01-02T14:19:29.114";
   private static final String LIFECYCLE_VALIDATION_ERROR_BODY = "L00X";
   private static final String TEST_USER_NAME = "test-int";
   private static final String DISEASE_CODE = "cvd";
-  private static final String CERTIFICATE_PATH_FORMAT = "/certificates/%s.der";
-
-  // HTTP Headers
-  private static final String REQUEST_ID = "aaa-bbb-ccc";
-  private static final String USER_ID = "LABOR-12345";
-  private static final String NPS_ENDPOINT = "/$process-notification";
-  public static final String DEFAULT_FHIR_PACKAGE_VERSIONS_VALUE = "disease:v6;laboratory:v6";
 
   @Autowired MockMvc mockMvc;
   @Autowired MeterRegistry meterRegistry;
@@ -256,12 +234,7 @@ class NpsIntegrationTest {
     WireMock.reset();
 
     // FUTS stubs must be set after reset()
-    setupStubForGetRequest(
-        FUTS,
-        FUTS_CONCEPTMAP_NOTIFICATION_CATEGORY_ENDPOINT,
-        okJsonResource(FUTS_CONCEPTMAP_LABORATORY));
-    setupStubForGetRequest(
-        FUTS, FUTS_CONCEPTMAP_DISEASE_CATEGORY_ENDPOINT, okJsonResource(FUTS_CONCEPTMAP_DISEASE));
+    stubFutsConceptMaps();
 
     mockRedisRepository(List.of(USER_1_01_0_53, USER_TEST_INT, USER_1));
     mockErrorUuid();
@@ -504,13 +477,8 @@ class NpsIntegrationTest {
     anonymizedBundleAsserter.accept(anonymizedEntry.getResource());
 
     final BundleEntryComponent encryptedEntry = fswBundle.getEntry().get(1);
-    final byte[] encryptedData = ((Binary) encryptedEntry.getResource()).getData();
-    final String decrypted =
-        new String(decryptData(healthOffice, encryptedData), StandardCharsets.UTF_8);
-    // read xml format and compare with expectation in json
-    final Bundle decryptedBundle = getXmlParser().parseResource(Bundle.class, decrypted);
-
-    healthOfficeBundleAsserter.accept(decryptedBundle);
+    healthOfficeBundleAsserter.accept(
+        IntegrationTestSupport.decryptBundle(encryptedEntry, healthOffice));
   }
 
   private void assertFhirStorageRequest(
@@ -521,13 +489,8 @@ class NpsIntegrationTest {
     assertThat(fswBundle.getEntry()).hasSize(1);
 
     final BundleEntryComponent encryptedEntry = fswBundle.getEntry().getFirst();
-    final byte[] encryptedData = ((Binary) encryptedEntry.getResource()).getData();
-    final String decrypted =
-        new String(decryptData(responsibleDepartment, encryptedData), StandardCharsets.UTF_8);
-    // read xml format and compare with expectation in json
-    final Bundle decryptedBundle = getXmlParser().parseResource(Bundle.class, decrypted);
-
-    healthOfficeBundleAsserter.accept(decryptedBundle);
+    healthOfficeBundleAsserter.accept(
+        IntegrationTestSupport.decryptBundle(encryptedEntry, responsibleDepartment));
   }
 
   @Nested
@@ -1001,14 +964,8 @@ class NpsIntegrationTest {
   private String executeCall(final String fhirNotification, final HttpStatus expectedStatus)
       throws Exception {
     final MockHttpServletRequestBuilder requestBuilder =
-        post(NPS_ENDPOINT)
-            .contentType(APPLICATION_JSON_VALUE)
-            .content(fhirNotification)
-            .header(HttpHeaders.ACCEPT, APPLICATION_JSON_VALUE)
-            .header("x-request-id", REQUEST_ID)
-            .header(HEADER_DEFAULT_FHIR_PACKAGE_VERSIONS, DEFAULT_FHIR_PACKAGE_VERSIONS_VALUE)
-            .header(NotificationController.HEADER_SENDER, USER_ID)
-            .header(TestUserPropsValueResolver.HEADER_IS_TEST_NOTIFICATION, isTestUser);
+        notificationRequest(fhirNotification, isTestUser)
+            .header(HEADER_DEFAULT_FHIR_PACKAGE_VERSIONS, DEFAULT_FHIR_PACKAGE_VERSIONS_VALUE);
     if (testUser != null) {
       // MockHttpServletRequest will complain about Headers set to null
       requestBuilder.header(TestUserPropsValueResolver.HEADER_TEST_USER_RECIPIENT, testUser);
@@ -1032,13 +989,7 @@ class NpsIntegrationTest {
       final String requestOriginHeader)
       throws Exception {
     final MockHttpServletRequestBuilder requestBuilder =
-        post(NPS_ENDPOINT)
-            .contentType(APPLICATION_JSON_VALUE)
-            .content(fhirNotification)
-            .header(HttpHeaders.ACCEPT, APPLICATION_JSON_VALUE)
-            .header("x-request-id", REQUEST_ID)
-            .header(NotificationController.HEADER_SENDER, USER_ID)
-            .header(TestUserPropsValueResolver.HEADER_IS_TEST_NOTIFICATION, isTestUser)
+        notificationRequest(fhirNotification, isTestUser)
             .header(HEADER_FHIR_SUBMISSION_TYPE, submissionTypeHeader)
             .header(HEADER_FHIR_REQUEST_ORIGIN, requestOriginHeader);
     if (apiVersionHeader != null) {
@@ -1078,21 +1029,6 @@ class NpsIntegrationTest {
   }
 
   private void mockRedisRepository(final List<String> healthDepartments) {
-    Mockito.reset(certificateRepository);
-    List<CertificateDataEntity> certificateDataEntities = new ArrayList<>();
-    for (var healthDepartment : healthDepartments) {
-      final var certEntity = createCertEntity(healthDepartment);
-      certificateDataEntities.add(certEntity);
-      Mockito.when(certificateRepository.findById(healthDepartment))
-          .thenReturn(Optional.of(certEntity));
-    }
-    Mockito.when(certificateRepository.findAll()).thenReturn(certificateDataEntities);
-  }
-
-  CertificateDataEntity createCertEntity(final String healthDepartment) {
-    final String certificatePath = String.format(CERTIFICATE_PATH_FORMAT, healthDepartment);
-    log.info("Configuring {}", certificatePath);
-    return new CertificateDataEntity(
-        healthDepartment, readResourceBytes(certificatePath), LocalDateTime.now());
+    IntegrationTestSupport.mockCertificates(certificateRepository, healthDepartments);
   }
 }
